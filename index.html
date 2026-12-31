@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pool de Héroes - Deadlock</title>
+  <link rel="preconnect" href="https://googleapis.com">
+  <link rel="preconnect" href="https://gstatic.com" crossorigin>
+  <link href="https://googleapis.com" rel="stylesheet">
+  <link rel="stylesheet" href="estilos deadlock.css" />
+</head>
+<body>
+
+<div class="main-wrapper">
+  <div class="top-title">
+    <img src="https://i.redd.it/fndtf7cnntmh1.jpg" alt="Logo Deadlock" class="title-logo" />
+    <h1>RULETA DEADLOCK</h1>
+    <img src="https://i.redd.it/fndtf7cnntmh1.jpg" alt="Logo Deadlock" class="title-logo" />
+  </div>
+
+<div class="widget-container">
+  <div class="header">
+    <div class="header-left">POOL DE HÉROES</div>
+    <div class="header-right" id="poolCount">0 HÉROES EN EL POOL</div>
+  </div>
+
+  <div class="roulette-viewport" id="viewport">
+    <div class="center-selector"></div>
+    <div class="roulette-track" id="track"></div>
+  </div>
+
+  <div class="controls">
+    <button class="spin-btn" id="spinBtn">
+      <span>GIRAR DE NUEVO</span>
+      <span>⇄</span>
+    </button>
+  </div>
+</div>
+
+<script src="Heroes.js"></script>
+<script>
+  const track = document.getElementById("track");
+  const viewport = document.getElementById("viewport");
+  const spinBtn = document.getElementById("spinBtn");
+  const poolCount = document.getElementById("poolCount");
+
+  const CARD_WIDTH = 116;
+  const GAP = 10;
+  const STEP = CARD_WIDTH + GAP;
+  const TOTAL_CARDS = 150;
+  let isSpinning = false;
+
+  const reproductorVoz = new Audio();
+  reproductorVoz.volume = 0.8;
+
+  let audioCtx = null;
+  let tickAnimFrame = null;
+
+  function reproducirTic() {
+    if (!audioCtx) {
+      audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    }
+    if (audioCtx.state === "suspended") {
+      audioCtx.resume();
+    }
+
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+
+    osc.type = "triangle";
+    osc.frequency.setValueAtTime(650, audioCtx.currentTime);
+    osc.frequency.exponentialRampToValueAtTime(140, audioCtx.currentTime + 0.035);
+
+    gain.gain.setValueAtTime(0.06, audioCtx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.035);
+
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+
+    osc.start();
+    osc.stop(audioCtx.currentTime + 0.035);
+  }
+
+  function iniciarSonidoGiro() {
+    let ultimaTarjeta = -1;
+    const viewportCenter = viewport.offsetWidth / 2;
+
+    function verificarCruce() {
+      if (!isSpinning) return;
+
+      const style = window.getComputedStyle(track);
+      const matrix = new DOMMatrixReadOnly(style.transform);
+      const currentX = matrix.m41;
+
+      const posicionCentral = viewportCenter - currentX;
+      const tarjetaActual = Math.floor(posicionCentral / STEP);
+
+      if (tarjetaActual !== ultimaTarjeta) {
+        ultimaTarjeta = tarjetaActual;
+        reproducirTic();
+      }
+
+      tickAnimFrame = requestAnimationFrame(verificarCruce);
+    }
+
+    tickAnimFrame = requestAnimationFrame(verificarCruce);
+  }
+
+  function buildTrack() {
+    if (typeof heroes === "undefined" || !Array.isArray(heroes) || heroes.length === 0) {
+      poolCount.textContent = "ERROR AL CARGAR HEROES.JS";
+      return;
+    }
+
+    poolCount.textContent = `${heroes.length} DE ${heroes.length} HÉROES EN EL POOL`;
+    track.innerHTML = "";
+
+    for (let i = 0; i < TOTAL_CARDS; i++) {
+      const hero = heroes[i % heroes.length];
+      const card = document.createElement("div");
+      card.className = "hero-card";
+      card.dataset.index = i;
+
+      if (hero.img) {
+        const img = document.createElement("img");
+        img.src = hero.img;
+        img.alt = hero.name;
+        card.appendChild(img);
+      }
+
+      const label = document.createElement("div");
+      label.className = "hero-name";
+      label.textContent = hero.name;
+      card.appendChild(label);
+
+      track.appendChild(card);
+    }
+
+    const initialX = -((5 * STEP + CARD_WIDTH / 2) - viewport.offsetWidth / 2);
+    track.style.transform = `translateX(${initialX}px)`;
+    document.querySelectorAll(".hero-card")[5]?.classList.add("winner");
+  }
+
+  function anunciarGanador(heroObj) {
+    reproductorVoz.pause();
+    reproductorVoz.currentTime = 0;
+
+    if (heroObj && heroObj.audio) {
+      reproductorVoz.src = heroObj.audio;
+      reproductorVoz.load();
+
+      reproductorVoz.play().catch((error) => {
+        console.warn("No se pudo reproducir el audio:", heroObj.audio, error);
+      });
+    }
+  }
+
+  function spin() {
+    if (isSpinning || typeof heroes === "undefined" || heroes.length === 0) return;
+    isSpinning = true;
+    spinBtn.disabled = true;
+
+    reproductorVoz.pause();
+    reproductorVoz.currentTime = 0;
+
+    viewport.classList.remove("has-winner");
+    document.querySelectorAll(".hero-card").forEach(c => c.classList.remove("winner"));
+
+    track.style.transition = "none";
+    track.style.transform = "translateX(0px)";
+    track.offsetHeight;
+
+    const winningIndex = Math.floor(Math.random() * heroes.length) + 80;
+    const viewportCenter = viewport.offsetWidth / 2;
+    const cardCenter = winningIndex * STEP + CARD_WIDTH / 2;
+
+    const randomOffset = (Math.random() - 0.5) * 40;
+    const targetX = -(cardCenter - viewportCenter + randomOffset);
+
+    track.style.transition = "transform 4.5s cubic-bezier(0.12, 0.85, 0.18, 1)";
+    track.style.transform = `translateX(${targetX}px)`;
+    iniciarSonidoGiro();
+
+    setTimeout(() => {
+      cancelAnimationFrame(tickAnimFrame);
+      const exactX = -(cardCenter - viewportCenter);
+      track.style.transition = "transform 0.25s ease-out";
+      track.style.transform = `translateX(${exactX}px)`;
+
+      const cards = document.querySelectorAll(".hero-card");
+      if (cards[winningIndex]) {
+        cards[winningIndex].classList.add("winner");
+        viewport.classList.add("has-winner");
+
+        const ganadorObj = heroes[winningIndex % heroes.length];
+        anunciarGanador(ganadorObj);
+      }
+
+      isSpinning = false;
+      spinBtn.disabled = false;
+    }, 4550);
+  }
+
+  buildTrack();
+  spinBtn.addEventListener("click", spin);
+</script>
+
+</body>
+</html>
