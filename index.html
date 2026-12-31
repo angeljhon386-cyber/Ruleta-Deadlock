@@ -50,6 +50,7 @@
   const TOTAL_CARDS = 150;
   let isSpinning = false;
 
+  const SILENCIO_BASE64 = "data:audio/wav;base64,UklGRigAAABXQVZFZm10IBIAAAABAAEARKwAAIhYAQACABAAAABkYXRhAgAAAAEA";
   const reproductorVoz = new Audio();
   reproductorVoz.volume = 0.8;
 
@@ -160,6 +161,12 @@
     isSpinning = true;
     spinBtn.disabled = true;
 
+    reproductorVoz.src = SILENCIO_BASE64;
+    reproductorVoz.play().then(() => {
+      reproductorVoz.pause();
+      reproductorVoz.currentTime = 0;
+    }).catch(() => {});
+    
     reproductorVoz.pause();
     reproductorVoz.currentTime = 0;
 
