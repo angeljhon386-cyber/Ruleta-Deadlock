@@ -13,27 +13,44 @@
 
 <div class="main-wrapper">
   <div class="top-title">
-    <img src="https://i.redd.it/fndtf7cnntmh1.jpg" alt="Logo Deadlock" class="title-logo" />
-    <h1>RULETA DE HEROES</h1>
-    <img src="https://i.redd.it/fndtf7cnntmh1.jpg" alt="Logo Deadlock" class="title-logo" />
+    <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcS9l2fACOLsK1vnofXhzYodm5EonGegAvh2oO2cfW5Rd_d5XvmBTSHiORE&s=10" alt="Logo Deadlock" class="title-logo" height="200" width="200" />
+    <h1>RULETA DEADLOCK</h1>
+    <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcS9l2fACOLsK1vnofXhzYodm5EonGegAvh2oO2cfW5Rd_d5XvmBTSHiORE&s=10" alt="Logo Deadlock" class="title-logo" height="200" width="200" />
   </div>
 
-<div class="widget-container">
-  <div class="header">
-    <div class="header-left">POOL DE HÉROES</div>
-    <div class="header-right" id="poolCount">0 HÉROES EN EL POOL</div>
-  </div>
+  <div class="widget-container">
+    <div class="header">
+      <div class="header-left" id="statusText">SELECCIÓN DE ROSTER (3 HÉROES)</div>
+      <div class="header-right" id="poolCount">0 HÉROES EN EL POOL</div>
+    </div>
 
-  <div class="roulette-viewport" id="viewport">
-    <div class="center-selector"></div>
-    <div class="roulette-track" id="track"></div>
-  </div>
+    <div class="roulette-viewport" id="viewport">
+      <div class="center-selector"></div>
+      <div class="roulette-track" id="track"></div>
+    </div>
 
-  <div class="controls">
-    <button class="spin-btn" id="spinBtn">
-      <span>GIRAR DE NUEVO</span>
-      <span>⇄</span>
-    </button>
+    <!-- Contenedor donde aparecen los 3 héroes elegidos -->
+    <div class="roster-container" id="rosterContainer">
+      <div class="roster-slot" id="slot-0">
+        <span class="slot-number">1</span>
+        <span class="slot-placeholder">HÉROE 1</span>
+      </div>
+      <div class="roster-slot" id="slot-1">
+        <span class="slot-number">2</span>
+        <span class="slot-placeholder">HÉROE 2</span>
+      </div>
+      <div class="roster-slot" id="slot-2">
+        <span class="slot-number">3</span>
+        <span class="slot-placeholder">HÉROE 3</span>
+      </div>
+    </div>
+
+    <div class="controls">
+      <button class="spin-btn" id="spinBtn">
+        <span>GIRAR ROSTER (3 HÉROES)</span>
+        <span>⇄</span>
+      </button>
+    </div>
   </div>
 </div>
 
@@ -43,6 +60,7 @@
   const viewport = document.getElementById("viewport");
   const spinBtn = document.getElementById("spinBtn");
   const poolCount = document.getElementById("poolCount");
+  const statusText = document.getElementById("statusText");
 
   const CARD_WIDTH = 116;
   const GAP = 10;
@@ -52,7 +70,7 @@
 
   const SILENCIO_BASE64 = "data:audio/wav;base64,UklGRigAAABXQVZFZm10IBIAAAABAAEARKwAAIhYAQACABAAAABkYXRhAgAAAAEA";
   const reproductorVoz = new Audio();
-  reproductorVoz.volume = 0.3;
+  reproductorVoz.volume = 0.9;
 
   let audioCtx = null;
   let tickAnimFrame = null;
@@ -148,68 +166,120 @@
 
     if (heroObj && heroObj.audio) {
       reproductorVoz.src = heroObj.audio;
-      reproductorVoz.load();
-
       reproductorVoz.play().catch((error) => {
         console.warn("No se pudo reproducir el audio:", heroObj.audio, error);
       });
     }
   }
 
-  function spin() {
-    if (isSpinning || typeof heroes === "undefined" || heroes.length === 0) return;
+  function reiniciarSlots() {
+    for (let i = 0; i < 3; i++) {
+      const slot = document.getElementById(`slot-${i}`);
+      slot.classList.remove("filled");
+      slot.innerHTML = `
+        <span class="slot-number">${i + 1}</span>
+        <span class="slot-placeholder">HÉROE ${i + 1}</span>
+      `;
+    }
+  }
+
+  function llenarSlot(numeroSlot, heroObj) {
+    const slot = document.getElementById(`slot-${numeroSlot}`);
+    slot.classList.add("filled");
+    slot.innerHTML = `
+      <span class="slot-number">${numeroSlot + 1}</span>
+      ${heroObj.img ? `<img src="${heroObj.img}" alt="${heroObj.name}" />` : ""}
+      <div class="slot-name">${heroObj.name}</div>
+    `;
+  }
+
+  // Ejecuta un giro individual hacia un héroe específico
+  function girarUno(heroIndex, ronda) {
+    return new Promise((resolve) => {
+      statusText.textContent = `ELIGIENDO HÉROE ${ronda + 1} DE 3...`;
+      viewport.classList.remove("has-winner");
+      document.querySelectorAll(".hero-card").forEach(c => c.classList.remove("winner"));
+
+      track.style.transition = "none";
+      track.style.transform = "translateX(0px)";
+      track.offsetHeight;
+
+      // Calcula un índice en la zona final (vuelta 2) que caiga exactamente en heroIndex
+      const baseIndex = 88;
+      const offsetAlHeroe = (heroIndex - (baseIndex % heroes.length) + heroes.length) % heroes.length;
+      const winningIndex = baseIndex + offsetAlHeroe;
+
+      const viewportCenter = viewport.offsetWidth / 2;
+      const cardCenter = winningIndex * STEP + CARD_WIDTH / 2;
+      const randomOffset = (Math.random() - 0.5) * 36;
+      const targetX = -(cardCenter - viewportCenter + randomOffset);
+
+      // Giro de 3.2 segundos por héroe para que los 3 sean dinámicos
+      track.style.transition = "transform 3.2s cubic-bezier(0.12, 0.85, 0.18, 1)";
+      track.style.transform = `translateX(${targetX}px)`;
+      iniciarSonidoGiro();
+
+      setTimeout(() => {
+        cancelAnimationFrame(tickAnimFrame);
+        const exactX = -(cardCenter - viewportCenter);
+        track.style.transition = "transform 0.2s ease-out";
+        track.style.transform = `translateX(${exactX}px)`;
+
+        const cards = document.querySelectorAll(".hero-card");
+        if (cards[winningIndex]) {
+          cards[winningIndex].classList.add("winner");
+          viewport.classList.add("has-winner");
+        }
+
+        const ganadorObj = heroes[heroIndex];
+        anunciarGanador(ganadorObj);
+        llenarSlot(ronda, ganadorObj);
+
+        // Pausa de 1.8 segundos para escuchar el nombre antes de pasar al siguiente
+        setTimeout(() => {
+          resolve();
+        }, 1800);
+      }, 3250);
+    });
+  }
+
+  async function spinRoster() {
+    if (isSpinning || typeof heroes === "undefined" || heroes.length < 3) return;
     isSpinning = true;
     spinBtn.disabled = true;
+    reiniciarSlots();
 
+    // Desbloqueo móvil al tocar el botón
     reproductorVoz.src = SILENCIO_BASE64;
     reproductorVoz.play().then(() => {
       reproductorVoz.pause();
       reproductorVoz.currentTime = 0;
     }).catch(() => {});
-    
-    reproductorVoz.pause();
-    reproductorVoz.currentTime = 0;
 
-    viewport.classList.remove("has-winner");
-    document.querySelectorAll(".hero-card").forEach(c => c.classList.remove("winner"));
-
-    track.style.transition = "none";
-    track.style.transform = "translateX(0px)";
-    track.offsetHeight;
-
-    const winningIndex = Math.floor(Math.random() * heroes.length) + 80;
-    const viewportCenter = viewport.offsetWidth / 2;
-    const cardCenter = winningIndex * STEP + CARD_WIDTH / 2;
-
-    const randomOffset = (Math.random() - 0.5) * 40;
-    const targetX = -(cardCenter - viewportCenter + randomOffset);
-
-    track.style.transition = "transform 4.5s cubic-bezier(0.12, 0.85, 0.18, 1)";
-    track.style.transform = `translateX(${targetX}px)`;
-    iniciarSonidoGiro();
-
-    setTimeout(() => {
-      cancelAnimationFrame(tickAnimFrame);
-      const exactX = -(cardCenter - viewportCenter);
-      track.style.transition = "transform 0.25s ease-out";
-      track.style.transform = `translateX(${exactX}px)`;
-
-      const cards = document.querySelectorAll(".hero-card");
-      if (cards[winningIndex]) {
-        cards[winningIndex].classList.add("winner");
-        viewport.classList.add("has-winner");
-
-        const ganadorObj = heroes[winningIndex % heroes.length];
-        anunciarGanador(ganadorObj);
+    // Elegir 3 índices distintos al azar sin repetir
+    const elegidos = [];
+    while (elegidos.length < 3) {
+      const rand = Math.floor(Math.random() * heroes.length);
+      if (!elegidos.includes(rand)) {
+        elegidos.push(rand);
       }
+    }
 
-      isSpinning = false;
-      spinBtn.disabled = false;
-    }, 4550);
+    // Girar por cada uno de los 3 héroes en secuencia
+    for (let i = 0; i < 3; i++) {
+      await girarUno(elegidos[i], i);
+      if (i < 2) {
+        isSpinning = true; // Mantiene activo el detector de sonido para el siguiente giro
+      }
+    }
+
+    statusText.textContent = "¡ROSTER LISTO PARA BUSCAR PARTIDA!";
+    isSpinning = false;
+    spinBtn.disabled = false;
   }
 
   buildTrack();
-  spinBtn.addEventListener("click", spin);
+  spinBtn.addEventListener("click", spinRoster);
 </script>
 
 </body>

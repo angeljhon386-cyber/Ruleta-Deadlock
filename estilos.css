@@ -5,50 +5,6 @@
   user-select: none;
 }
 
-.main-wrapper {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 24px;
-  position: relative;
-  z-index: 2;
-}
-
-.top-title {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 18px;
-}
-
-.top-title h1 {
-  font-size: 36px;
-  font-weight: 900;
-  letter-spacing: 3px;
-  text-transform: uppercase;
-  color: #f3ede4;
-  text-shadow: 0 4px 20px rgba(255, 106, 0, 0.45);
-  margin: 0;
-}
-
-.title-logo {
-  width: 44px;
-  height: 44px;
-  object-fit: contain;
-  filter: drop-shadow(0 0 10px rgba(255, 106, 0, 0.55));
-}
-
-@font-face {
-  font-family: 'DeadlockGame';
-  src: url('ValveOccult.ttf'); /* Cambia por el nombre exacto de tu archivo de fuente */
-}
-
-.top-title h1 {
-  font-family: 'DeadlockGame', serif;
-  /* ... el resto de tus estilos del título */
-}
-
-
 body {
   background-color: #090908;
   background-image: 
@@ -84,22 +40,57 @@ body::before {
   100% { opacity: 1; transform: translate(-50%, -50%) scale(1.1); }
 }
 
+.main-wrapper {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 20px;
+  position: relative;
+  z-index: 2;
+}
+
+.top-title {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+}
+
+.top-title h1 {
+  font-family: 'Cinzel', Georgia, serif;
+  font-size: 38px;
+  font-weight: 900;
+  letter-spacing: 4px;
+  text-transform: uppercase;
+  color: #f3ede4;
+  text-shadow: 0 4px 20px rgba(255, 106, 0, 0.55);
+  margin: 0;
+}
+
+.title-logo {
+  width: 68px;
+  height: 68px;
+  object-fit: contain;
+  mix-blend-mode: screen;
+  filter: drop-shadow(0 0 12px rgba(255, 106, 0, 0.65));
+}
+
+
 .widget-container {
   width: 1050px;
   background: radial-gradient(circle at center, #1b1a18 0%, #0e0e0d 100%);
   border: 1px solid #2b2927;
   border-radius: 12px;
-  padding: 22px 28px 30px;
+  padding: 20px 28px 26px;
   box-shadow: 0 25px 60px rgba(0, 0, 0, 0.95), 0 0 30px rgba(255, 106, 0, 0.08);
   position: relative;
-  z-index: 2;
 }
 
 .header {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  margin-bottom: 18px;
+  margin-bottom: 14px;
   font-size: 12px;
   font-weight: 700;
   letter-spacing: 1.5px;
@@ -126,7 +117,7 @@ body::before {
 .roulette-viewport {
   position: relative;
   width: 100%;
-  height: 215px;
+  height: 195px;
   overflow: hidden;
   border-radius: 8px;
   background: #0a0a09;
@@ -160,8 +151,8 @@ body::before {
 .center-selector {
   position: absolute;
   left: 50%;
-  top: 8px;
-  bottom: 8px;
+  top: 6px;
+  bottom: 6px;
   width: 126px;
   transform: translateX(-50%);
   border-left: 2px solid #ff6a00;
@@ -169,7 +160,7 @@ body::before {
   box-shadow: inset 0 0 25px rgba(255, 106, 0, 0.25);
   z-index: 6;
   pointer-events: none;
-  transition: all 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+  transition: all 0.35s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .center-selector::before {
@@ -202,7 +193,7 @@ body::before {
 
 .hero-card {
   flex: 0 0 116px;
-  height: 185px;
+  height: 170px;
   background: linear-gradient(180deg, #272523 0%, #151413 100%);
   border: 1px solid #35322f;
   border-radius: 4px;
@@ -210,12 +201,12 @@ body::before {
   flex-direction: column;
   justify-content: flex-end;
   align-items: center;
-  padding: 12px 6px;
+  padding: 10px 6px;
   position: relative;
   overflow: hidden;
   filter: brightness(0.42) grayscale(0.4);
   opacity: 1;
-  transition: filter 0.35s ease, transform 0.45s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.45s ease, border-color 0.35s ease, box-shadow 0.35s ease;
+  transition: filter 0.3s ease, transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.35s ease, border-color 0.3s ease, box-shadow 0.3s ease;
 }
 
 .hero-card img {
@@ -231,7 +222,7 @@ body::before {
 .hero-card .hero-name {
   position: relative;
   z-index: 2;
-  font-size: 13px;
+  font-size: 12px;
   font-weight: 800;
   text-transform: uppercase;
   letter-spacing: 0.8px;
@@ -256,7 +247,7 @@ body::before {
 }
 
 .roulette-viewport.has-winner .center-selector {
-  width: 146px;
+  width: 142px;
   border: 2px solid #ff6a00;
   border-radius: 6px;
   box-shadow: 0 0 35px rgba(255, 106, 0, 0.45), inset 0 0 25px rgba(255, 106, 0, 0.3);
@@ -266,14 +257,100 @@ body::before {
   filter: brightness(1.12) grayscale(0);
   border-color: #ff6a00;
   box-shadow: 0 0 28px rgba(255, 106, 0, 0.6);
-  transform: scale(1.08);
+  transform: scale(1.06);
   z-index: 4;
+}
+
+/* --- PANEL DE LOS 3 HÉROES ELEGIDOS (ROSTER) --- */
+.roster-container {
+  display: flex;
+  justify-content: center;
+  gap: 18px;
+  margin-top: 20px;
+}
+
+.roster-slot {
+  width: 112px;
+  height: 148px;
+  background: #121110;
+  border: 1px dashed #3a3632;
+  border-radius: 6px;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: center;
+  position: relative;
+  overflow: hidden;
+  padding: 8px 6px;
+  transition: all 0.35s ease;
+}
+
+.roster-slot.filled {
+  border: 2px solid #ff6a00;
+  box-shadow: 0 0 18px rgba(255, 106, 0, 0.35);
+  animation: popIn 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes popIn {
+  0% { transform: scale(0.85); opacity: 0.4; }
+  100% { transform: scale(1); opacity: 1; }
+}
+
+.slot-number {
+  position: absolute;
+  top: 6px;
+  left: 6px;
+  background: rgba(14, 14, 13, 0.85);
+  border: 1px solid #ff6a00;
+  color: #ff7b1c;
+  font-size: 11px;
+  font-weight: 800;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 3;
+}
+
+.slot-placeholder {
+  color: #5c5852;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  margin-bottom: 52px;
+}
+
+.roster-slot img {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  z-index: 1;
+}
+
+.slot-name {
+  position: relative;
+  z-index: 2;
+  font-size: 11px;
+  font-weight: 800;
+  text-transform: uppercase;
+  color: #f3ede4;
+  background: rgba(14, 14, 13, 0.85);
+  padding: 3px 5px;
+  border-radius: 3px;
+  width: 100%;
+  text-align: center;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.9);
 }
 
 .controls {
   display: flex;
   justify-content: center;
-  margin-top: 24px;
+  margin-top: 20px;
 }
 
 .spin-btn {
@@ -308,31 +385,36 @@ body::before {
   cursor: not-allowed;
 }
 
+/* Ajuste automático para teléfono */
 @media (max-width: 1080px) {
   .main-wrapper {
     width: 96vw;
-    gap: 14px;
+    gap: 12px;
   }
 
   .widget-container {
     width: 100%;
-    padding: 16px 14px 22px;
+    padding: 14px 12px 18px;
   }
 
   .top-title h1 {
-    font-size: 22px;
+    font-size: 20px;
     letter-spacing: 2px;
     text-align: center;
   }
 
   .title-logo {
-    width: 30px;
-    height: 30px;
+    width: 28px;
+    height: 28px;
   }
 
   .roulette-viewport::before,
   .roulette-viewport::after {
-    width: 45px;
+    width: 40px;
+  }
+
+  .roster-slot {
+    width: 92px;
+    height: 124px;
   }
 }
-
